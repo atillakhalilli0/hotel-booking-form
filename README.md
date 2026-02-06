@@ -4,7 +4,7 @@ A dynamic hotel booking application built with React and TypeScript that allows 
 
 ## 🚀 Live Demo
 
-[Deploy URL will be added here]
+[ https://hotel-booking-form-taupe.vercel.app/ ]
 
 ## 📋 Features
 
@@ -51,39 +51,7 @@ A dynamic hotel booking application built with React and TypeScript that allows 
    pnpm install
    ```
 
-3. **Install Tailwind CSS** (if not already configured)
-   ```bash
-   npm install -D tailwindcss postcss autoprefixer
-   npx tailwindcss init -p
-   ```
-
-4. **Configure Tailwind CSS**
-   
-   Update `tailwind.config.js`:
-   ```javascript
-   /** @type {import('tailwindcss').Config} */
-   export default {
-     content: [
-       "./index.html",
-       "./src/**/*.{js,ts,jsx,tsx}",
-     ],
-     theme: {
-       extend: {},
-     },
-     plugins: [],
-   }
-   ```
-
-5. **Add Tailwind directives to your CSS**
-   
-   Update `src/index.css`:
-   ```css
-   @tailwind base;
-   @tailwind components;
-   @tailwind utilities;
-   ```
-
-6. **Run the development server**
+3. **Run the development server**
    ```bash
    npm run dev
    # or
@@ -294,10 +262,9 @@ This project is licensed under the MIT License.
 
 ## 👤 Author
 
-[Your Name]
+Atilla Khalilli
 
 ## 🙏 Acknowledgments
 
-- Technical assessment provided by [Company Name]
-- Built as part of frontend technical evaluation#   h o t e - b o o k i n g - f o r m  
- 
+- Technical assessment provided by GlobalSoft
+- Built as part of frontend technical evaluation#
