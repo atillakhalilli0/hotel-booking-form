@@ -1,137 +1,111 @@
 import React from 'react';
 import { useBooking } from '../context/BookingContext';
 import { formatDate, formatPrice } from '../utils/calculations';
+import { CornerMarks, Perforation, StampBadge, IconPrint, IconSparkle, IconArrowLeft } from './TicketUI';
 
 const Step3_Summary: React.FC = () => {
   const {
-    citizenship,
-    startDate,
-    numberOfDays,
-    destination,
-    boardType,
-    dailySelections,
-    setCurrentStep,
-    getTotalPrice,
-    getDayPrice,
-    resetBooking,
+    citizenship, startDate, numberOfDays, destination, boardType,
+    dailySelections, setCurrentStep, getTotalPrice, getDayPrice, resetBooking,
   } = useBooking();
 
-  if (!citizenship || !destination || !boardType) {
-    return null;
-  }
+  if (!citizenship || !destination || !boardType) return null;
 
   const totalPrice = getTotalPrice();
   const endDate = dailySelections[dailySelections.length - 1]?.date;
-
-  const handleNewBooking = () => {
-    resetBooking();
-    setCurrentStep(1);
-  };
-
-  const handlePrint = () => {
-    window.print();
-  };
+  const handleNewBooking = () => { resetBooking(); setCurrentStep(1); };
+  const handlePrint = () => window.print();
 
   return (
-    <div className="max-w-5xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-lg border-2 border-slate-200 p-8 print:shadow-none print:border-0">
-        <div className="mb-8 pb-6 border-b-2 border-slate-200">
-          <h2 className="text-3xl font-bold text-slate-800 mb-2">Booking Summary</h2>
-          <p className="text-slate-600">Review your trip details</p>
+    <div className="rounded-2xl shadow-lg overflow-hidden print:shadow-none" style={{ border: '2px solid var(--ink)' }}>
+      {/* Boarding-pass header */}
+      <div className="relative px-6 sm:px-10 py-8" style={{ backgroundColor: 'var(--ink)' }}>
+        <CornerMarks color="var(--brass)" />
+        <p className="font-mono text-[11px] tracking-[0.3em] uppercase mb-4" style={{ color: 'var(--brass)' }}>Boarding Pass · Ticket #{String(citizenship.id).padStart(3, '0')}{String(destination.id).padStart(3, '0')}</p>
+        <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+          <div>
+            <div className="font-mono text-[10px] tracking-[0.15em] uppercase" style={{ color: 'var(--brass)' }}>From</div>
+            <div className="font-display text-xl sm:text-2xl" style={{ color: 'var(--parchment)' }}>{citizenship.name}</div>
+          </div>
+          <div className="font-display italic text-2xl pb-1" style={{ color: 'var(--brass)' }}>→</div>
+          <div>
+            <div className="font-mono text-[10px] tracking-[0.15em] uppercase" style={{ color: 'var(--brass)' }}>Destination</div>
+            <div className="font-display text-2xl sm:text-3xl" style={{ color: 'var(--parchment)' }}>{destination.name}</div>
+          </div>
         </div>
+      </div>
 
+      <div className="p-6 sm:p-10" style={{ backgroundColor: 'var(--paper)' }}>
         <section className="mb-8">
-          <h3 className="text-xl font-bold text-slate-800 mb-4">Trip Configuration</h3>
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
-              <div className="text-sm font-semibold text-slate-600 mb-1">Citizenship</div>
-              <div className="text-lg font-bold text-slate-800">{citizenship.name}</div>
+          <div className="grid sm:grid-cols-3 gap-6">
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.15em] uppercase mb-1" style={{ color: 'var(--brass)' }}>Travel Dates</div>
+              <div className="font-semibold" style={{ color: 'var(--ink)' }}>{formatDate(startDate)} – {formatDate(endDate)}</div>
+              <div className="text-sm mt-0.5" style={{ color: 'var(--muted)' }}>{numberOfDays} {numberOfDays === 1 ? 'day' : 'days'}</div>
             </div>
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
-              <div className="text-sm font-semibold text-slate-600 mb-1">Destination</div>
-              <div className="text-lg font-bold text-slate-800">{destination.name}</div>
-            </div>
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
-              <div className="text-sm font-semibold text-slate-600 mb-1">Travel Dates</div>
-              <div className="text-lg font-bold text-slate-800">
-                {formatDate(startDate)} - {formatDate(endDate)}
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.15em] uppercase mb-1" style={{ color: 'var(--brass)' }}>Board Class</div>
+              <div className="font-semibold" style={{ color: 'var(--ink)' }}>{boardType.name}</div>
+              <div className="text-sm mt-0.5" style={{ color: 'var(--muted)' }}>
+                {boardType.code === 'FB' && 'Breakfast, lunch & dinner'}
+                {boardType.code === 'HB' && 'Breakfast & one meal'}
+                {boardType.code === 'NB' && 'No meals included'}
               </div>
-              <div className="text-sm text-slate-600 mt-1">{numberOfDays} {numberOfDays === 1 ? 'day' : 'days'}</div>
             </div>
-            <div className="bg-slate-50 p-5 rounded-lg border border-slate-200">
-              <div className="text-sm font-semibold text-slate-600 mb-1">Board Type</div>
-              <div className="text-lg font-bold text-slate-800">{boardType.name}</div>
-              <div className="text-sm text-slate-600 mt-1">
-                {boardType.code === 'FB' && 'Breakfast, Lunch & Dinner'}
-                {boardType.code === 'HB' && 'Breakfast & One Meal'}
-                {boardType.code === 'NB' && 'No Meals Included'}
-              </div>
+            <div>
+              <div className="font-mono text-[11px] tracking-[0.15em] uppercase mb-1" style={{ color: 'var(--brass)' }}>Passenger</div>
+              <div className="font-semibold" style={{ color: 'var(--ink)' }}>{citizenship.name} citizen</div>
             </div>
           </div>
         </section>
 
+        <Perforation notchColor="var(--paper)" className="my-8" />
+
         <section className="mb-8">
-          <h3 className="text-xl font-bold text-slate-800 mb-4">Daily Breakdown</h3>
+          <h3 className="font-display text-xl mb-4" style={{ color: 'var(--ink)' }}>Daily Itinerary</h3>
           <div className="space-y-4">
             {dailySelections.map((day, index) => (
-              <div 
-                key={day.date} 
-                className="bg-linear-to-r from-slate-50 to-white p-5 rounded-lg border-2 border-slate-200"
-              >
+              <div key={day.date} className="p-5 rounded-lg border-2" style={{ borderColor: 'rgba(173,144,70,0.4)' }}>
                 <div className="flex justify-between items-start mb-3">
                   <div>
-                    <div className="font-bold text-slate-800">Day {index + 1}</div>
-                    <div className="text-sm text-slate-600">{formatDate(day.date)}</div>
+                    <span className="inline-block px-2.5 py-1 rounded font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--ink)', color: 'var(--parchment)' }}>
+                      DAY {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <div className="text-xs mt-1.5" style={{ color: 'var(--muted)' }}>{formatDate(day.date)}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm text-slate-600">Day Total</div>
-                    <div className="text-xl font-bold text-amber-600">
-                      {formatPrice(getDayPrice(index))}
-                    </div>
+                    <div className="font-mono text-[10px] tracking-[0.15em] uppercase" style={{ color: 'var(--brass)' }}>Day Total</div>
+                    <div className="font-mono text-lg font-semibold" style={{ color: 'var(--coral)' }}>{formatPrice(getDayPrice(index))}</div>
                   </div>
                 </div>
-
-                <div className="grid gap-3">
-                  <div className="flex justify-between items-center py-2 border-b border-slate-200">
+                <div className="space-y-2">
+                  <div className="flex justify-between items-center py-2 border-b" style={{ borderColor: 'rgba(173,144,70,0.25)' }}>
                     <div>
-                      <div className="text-sm text-slate-600">Hotel</div>
-                      <div className="font-semibold text-slate-800">
-                        {day.hotel?.name || 'No hotel selected'}
-                      </div>
+                      <div className="text-xs" style={{ color: 'var(--muted)' }}>Hotel</div>
+                      <div className="font-medium" style={{ color: 'var(--ink)' }}>{day.hotel?.name || 'No hotel selected'}</div>
                     </div>
-                    {day.hotel && (
-                      <div className="font-semibold text-slate-700">
-                        {formatPrice(day.hotel.price)}
-                      </div>
-                    )}
+                    {day.hotel && <div className="font-mono text-sm" style={{ color: 'var(--ink-soft)' }}>{formatPrice(day.hotel.price)}</div>}
                   </div>
-
                   {day.lunch && (
-                    <div className="flex justify-between items-center py-2 border-b border-slate-200">
+                    <div className="flex justify-between items-center py-2 border-b" style={{ borderColor: 'rgba(173,144,70,0.25)' }}>
                       <div>
-                        <div className="text-sm text-slate-600">Lunch</div>
-                        <div className="font-semibold text-slate-800">{day.lunch.name}</div>
+                        <div className="text-xs" style={{ color: 'var(--muted)' }}>Lunch</div>
+                        <div className="font-medium" style={{ color: 'var(--ink)' }}>{day.lunch.name}</div>
                       </div>
-                      <div className="font-semibold text-slate-700">
-                        {formatPrice(day.lunch.price)}
-                      </div>
+                      <div className="font-mono text-sm" style={{ color: 'var(--ink-soft)' }}>{formatPrice(day.lunch.price)}</div>
                     </div>
                   )}
-
                   {day.dinner && (
                     <div className="flex justify-between items-center py-2">
                       <div>
-                        <div className="text-sm text-slate-600">Dinner</div>
-                        <div className="font-semibold text-slate-800">{day.dinner.name}</div>
+                        <div className="text-xs" style={{ color: 'var(--muted)' }}>Dinner</div>
+                        <div className="font-medium" style={{ color: 'var(--ink)' }}>{day.dinner.name}</div>
                       </div>
-                      <div className="font-semibold text-slate-700">
-                        {formatPrice(day.dinner.price)}
-                      </div>
+                      <div className="font-mono text-sm" style={{ color: 'var(--ink-soft)' }}>{formatPrice(day.dinner.price)}</div>
                     </div>
                   )}
-
                   {!day.lunch && !day.dinner && boardType.code !== 'NB' && (
-                    <div className="text-sm text-slate-500 italic">No meals selected</div>
+                    <div className="text-sm italic" style={{ color: 'var(--muted)' }}>No meals selected</div>
                   )}
                 </div>
               </div>
@@ -139,44 +113,44 @@ const Step3_Summary: React.FC = () => {
           </div>
         </section>
 
+        <Perforation notchColor="var(--paper)" className="my-8" />
+
         <section className="mb-8">
-          <div className="bg-linear-to-br from-amber-500 to-amber-600 text-white p-8 rounded-xl shadow-xl">
-            <div className="flex justify-between items-center">
+          <div className="relative rounded-xl p-8 overflow-hidden" style={{ backgroundColor: 'var(--ink)' }}>
+            <div className="flex flex-wrap justify-between items-center gap-6">
               <div>
-                <div className="text-amber-100 mb-2">Grand Total</div>
-                <div className="text-4xl font-bold">{formatPrice(totalPrice)}</div>
-                <div className="text-sm text-amber-100 mt-2">
-                  For {numberOfDays} {numberOfDays === 1 ? 'day' : 'days'} in {destination.name}
+                <div className="font-mono text-[11px] tracking-[0.25em] uppercase mb-2" style={{ color: 'var(--brass)' }}>Total Fare</div>
+                <div className="font-display text-4xl sm:text-5xl" style={{ color: 'var(--parchment)' }}>{formatPrice(totalPrice)}</div>
+                <div className="text-sm mt-2" style={{ color: 'var(--brass)' }}>
+                  {numberOfDays} {numberOfDays === 1 ? 'day' : 'days'} in {destination.name}
                 </div>
               </div>
-              <div className="hidden md:block">
-                <svg className="w-24 h-24 text-amber-400 opacity-50" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4z" />
-                  <path fillRule="evenodd" d="M18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z" clipRule="evenodd" />
-                </svg>
-              </div>
+              <StampBadge text="CONFIRMED" color="var(--pine)" className="bg-[color:var(--parchment)]" />
             </div>
           </div>
         </section>
 
-        <div className="flex flex-col sm:flex-row gap-4 print:hidden">
+        <div className="flex flex-col sm:flex-row gap-3 print:hidden">
           <button
             onClick={() => setCurrentStep(2)}
-            className="flex-1 px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold border-2 transition-all"
+            style={{ borderColor: 'var(--ink)', color: 'var(--ink)' }}
           >
-            ← Edit Configuration
+            <IconArrowLeft /> Edit Itinerary
           </button>
           <button
             onClick={handlePrint}
-            className="flex-1 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold border-2 transition-all"
+            style={{ borderColor: 'var(--brass)', color: 'var(--brass)' }}
           >
-            🖨️ Print Summary
+            <IconPrint /> Print Ticket
           </button>
           <button
             onClick={handleNewBooking}
-            className="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-all"
+            className="flex-1 flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold shadow-sm transition-all hover:opacity-90"
+            style={{ backgroundColor: 'var(--coral)', color: 'var(--paper)' }}
           >
-            ✨ New Booking
+            <IconSparkle /> Book Another Trip
           </button>
         </div>
       </div>

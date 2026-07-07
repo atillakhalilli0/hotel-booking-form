@@ -3,264 +3,159 @@ import { useBooking } from '../context/BookingContext';
 import { hotels, meals } from '../data/mockData';
 import MealSelector from './MealSelector';
 import { formatDate, formatPrice } from '../utils/calculations';
+import { IconBed, IconChevron, IconArrowLeft } from './TicketUI';
 
 const Step2_DailyConfiguration: React.FC = () => {
-  const {
-    destination,
-    boardType,
-    dailySelections,
-    updateDaySelection,
-    setCurrentStep,
-    getDayPrice,
-  } = useBooking();
+  const { destination, boardType, dailySelections, updateDaySelection, setCurrentStep, getDayPrice } = useBooking();
 
   if (!destination || !boardType) return null;
 
   const availableHotels = hotels[destination.name] || [];
   const availableMeals = meals[destination.name] || { lunch: [], dinner: [] };
-
   const canSelectLunch = boardType.code === 'FB' || boardType.code === 'HB';
   const canSelectDinner = boardType.code === 'FB' || boardType.code === 'HB';
   const isHalfBoard = boardType.code === 'HB';
 
-  const handleMealSelection = (
-    dayIndex: number,
-    mealType: 'lunch' | 'dinner',
-    meal: any
-  ) => {
+  const handleMealSelection = (dayIndex: number, mealType: 'lunch' | 'dinner', meal: any) => {
     if (isHalfBoard) {
-      if (mealType === 'lunch') {
-        updateDaySelection(dayIndex, { lunch: meal, dinner: null });
-      } else {
-        updateDaySelection(dayIndex, { lunch: null, dinner: meal });
-      }
+      updateDaySelection(dayIndex, mealType === 'lunch' ? { lunch: meal, dinner: null } : { lunch: null, dinner: meal });
     } else {
       updateDaySelection(dayIndex, { [mealType]: meal });
     }
   };
 
-  const hasAllRequiredSelections = dailySelections.every(
-    (day) => day.hotel !== null
+  const hasAllRequiredSelections = dailySelections.every((day) => day.hotel !== null);
+
+  const HotelSelect: React.FC<{ dayIndex: number; hotel: any }> = ({ dayIndex, hotel }) => (
+    <div className="relative">
+      <IconBed className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'var(--brass)' }} />
+      <select
+        value={hotel?.id || ''}
+        onChange={(e) => {
+          const h = availableHotels.find((x) => x.id === parseInt(e.target.value)) || null;
+          updateDaySelection(dayIndex, { hotel: h });
+        }}
+        className="w-full appearance-none pl-9 pr-8 py-2.5 rounded-lg border-2 font-body text-sm focus:outline-none transition-colors"
+        style={{ borderColor: 'var(--ink)', color: 'var(--ink)', backgroundColor: 'var(--paper)' }}
+      >
+        <option value="">Select hotel</option>
+        {availableHotels.map((h) => <option key={h.id} value={h.id}>{h.name} — ${h.price}</option>)}
+      </select>
+      <IconChevron className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none" style={{ color: 'var(--brass)' }} />
+    </div>
   );
 
   return (
-    <div className="max-w-7xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-lg border-2 border-slate-200 p-4 md:p-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h2 className="text-xl md:text-3xl font-bold text-slate-800 mb-2">
-            Daily Configuration
-          </h2>
-          <p className="text-slate-600">
-            Choose your hotel and meals for each day
-          </p>
-        </div>
+    <div className="relative rounded-2xl shadow-sm p-4 sm:p-10" style={{ backgroundColor: 'var(--paper)', border: '2px solid var(--ink)' }}>
+      <div className="mb-6">
+        <p className="font-mono text-[11px] tracking-[0.25em] uppercase mb-2" style={{ color: 'var(--brass)' }}>Itinerary · Part Two</p>
+        <h2 className="font-display text-2xl sm:text-4xl" style={{ color: 'var(--ink)' }}>Daily Itinerary</h2>
+        <p className="mt-2" style={{ color: 'var(--muted)' }}>Choose a hotel and meals for each day of the trip.</p>
+      </div>
 
-        {/* Board Type Info */}
-        <div className="mb-6 p-4 bg-blue-50 border-2 border-blue-200 rounded-lg">
-          <div className="flex items-start gap-3">
-            <svg
-              className="w-5 h-5 text-blue-600 mt-0.5"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
-                clipRule="evenodd"
-              />
-            </svg>
-            <div>
-              <p className="font-semibold text-blue-900 mb-1">
-                Board Type: {boardType.name}
-              </p>
-              <p className="text-sm text-blue-800">
-                {boardType.code === 'FB' &&
-                  'You can select both lunch and dinner for each day'}
-                {boardType.code === 'HB' &&
-                  'You can select either lunch OR dinner for each day'}
-                {boardType.code === 'NB' &&
-                  'No meal selections available with this board type'}
-              </p>
-            </div>
-          </div>
-        </div>
+      <div className="mb-6 p-4 rounded-lg border-2" style={{ borderColor: 'var(--brass)', backgroundColor: 'rgba(173,144,70,0.08)' }}>
+        <p className="font-mono text-[11px] tracking-[0.15em] uppercase mb-1" style={{ color: 'var(--brass)' }}>Board class: {boardType.name}</p>
+        <p className="text-sm" style={{ color: 'var(--ink-soft)' }}>
+          {boardType.code === 'FB' && 'Both lunch and dinner are included each day.'}
+          {boardType.code === 'HB' && 'Choose either lunch or dinner for each day.'}
+          {boardType.code === 'NB' && 'No meal selections are available for this board type.'}
+        </p>
+      </div>
 
-        {/* ---------------- Desktop Table ---------------- */}
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b-2 border-slate-200">
-                <th className="text-left py-4 px-4">Day</th>
-                <th className="text-left py-4 px-4">Hotel</th>
-                <th className="text-left py-4 px-4">Lunch</th>
-                <th className="text-left py-4 px-4">Dinner</th>
-                <th className="text-right py-4 px-4">Day Total</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-slate-100">
-              {dailySelections.map((day, index) => (
-                <tr key={day.date} className="hover:bg-slate-50">
-                  <td className="py-4 px-4">
-                    <div className="font-medium">Day {index + 1}</div>
-                    <div className="text-sm text-slate-600">
-                      {formatDate(day.date)}
-                    </div>
-                  </td>
-
-                  {/* Hotel */}
-                  <td className="py-4 px-4">
-                    <select
-                      value={day.hotel?.id || ''}
-                      onChange={(e) => {
-                        const hotel =
-                          availableHotels.find(
-                            (h) => h.id === parseInt(e.target.value)
-                          ) || null;
-                        updateDaySelection(index, { hotel });
-                      }}
-                      className="w-full px-3 py-2.5 rounded-lg border-2 border-slate-300"
-                    >
-                      <option value="">Select Hotel</option>
-                      {availableHotels.map((hotel) => (
-                        <option key={hotel.id} value={hotel.id}>
-                          {hotel.name} - ${hotel.price}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-
-                  <td className="py-4 px-4">
-                    <MealSelector
-                      label="Lunch"
-                      meals={availableMeals.lunch}
-                      selectedMeal={day.lunch}
-                      onSelect={(meal) =>
-                        handleMealSelection(index, 'lunch', meal)
-                      }
-                      disabled={
-                        !canSelectLunch || (isHalfBoard && !!day.dinner)
-                      }
-                    />
-                  </td>
-
-                  <td className="py-4 px-4">
-                    <MealSelector
-                      label="Dinner"
-                      meals={availableMeals.dinner}
-                      selectedMeal={day.dinner}
-                      onSelect={(meal) =>
-                        handleMealSelection(index, 'dinner', meal)
-                      }
-                      disabled={
-                        !canSelectDinner || (isHalfBoard && !!day.lunch)
-                      }
-                    />
-                  </td>
-
-                  <td className="py-4 px-4 text-right font-bold text-amber-600">
-                    {formatPrice(getDayPrice(index))}
-                  </td>
-                </tr>
+      {/* Desktop */}
+      <div className="hidden md:block overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b-2" style={{ borderColor: 'var(--ink)' }}>
+              {['Day', 'Hotel', 'Lunch', 'Dinner', ''].map((h, i) => (
+                <th key={h + i} className={`py-3 px-4 font-mono text-[11px] tracking-[0.18em] uppercase ${i === 4 ? 'text-right' : 'text-left'}`} style={{ color: 'var(--brass)' }}>
+                  {h || 'Day Total'}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            {dailySelections.map((day, index) => (
+              <tr key={day.date} className="border-b" style={{ borderColor: 'rgba(173,144,70,0.3)' }}>
+                <td className="py-4 px-4">
+                  <span
+                    className="inline-block px-2.5 py-1 rounded font-mono text-xs font-semibold"
+                    style={{ backgroundColor: 'var(--ink)', color: 'var(--parchment)', transform: `rotate(${index % 2 === 0 ? '-1.5deg' : '1.5deg'})` }}
+                  >
+                    DAY {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <div className="text-xs mt-1.5" style={{ color: 'var(--muted)' }}>{formatDate(day.date)}</div>
+                </td>
+                <td className="py-4 px-4"><HotelSelect dayIndex={index} hotel={day.hotel} /></td>
+                <td className="py-4 px-4">
+                  <MealSelector label="Lunch" meals={availableMeals.lunch} selectedMeal={day.lunch}
+                    onSelect={(meal) => handleMealSelection(index, 'lunch', meal)}
+                    disabled={!canSelectLunch || (isHalfBoard && !!day.dinner)} />
+                </td>
+                <td className="py-4 px-4">
+                  <MealSelector label="Dinner" meals={availableMeals.dinner} selectedMeal={day.dinner}
+                    onSelect={(meal) => handleMealSelection(index, 'dinner', meal)}
+                    disabled={!canSelectDinner || (isHalfBoard && !!day.lunch)} />
+                </td>
+                <td className="py-4 px-4 text-right font-mono font-semibold" style={{ color: 'var(--coral)' }}>
+                  {formatPrice(getDayPrice(index))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
-        {/* ---------------- Mobile Cards ---------------- */}
-        <div className="md:hidden space-y-6">
-          {dailySelections.map((day, index) => (
-            <div
-              key={day.date}
-              className="p-4 border rounded-xl shadow-sm bg-white space-y-4"
-            >
+      {/* Mobile */}
+      <div className="md:hidden space-y-4">
+        {dailySelections.map((day, index) => (
+          <div key={day.date} className="p-4 rounded-xl border-2 space-y-4" style={{ borderColor: 'var(--ink)' }}>
+            <div className="flex items-center justify-between">
               <div>
-                <div className="font-semibold text-lg">
-                  Day {index + 1}
-                </div>
-                <div className="text-sm text-slate-500">
-                  {formatDate(day.date)}
-                </div>
+                <span className="inline-block px-2.5 py-1 rounded font-mono text-xs font-semibold" style={{ backgroundColor: 'var(--ink)', color: 'var(--parchment)' }}>
+                  DAY {String(index + 1).padStart(2, '0')}
+                </span>
+                <div className="text-xs mt-1.5" style={{ color: 'var(--muted)' }}>{formatDate(day.date)}</div>
               </div>
-
-              {/* Hotel */}
-              <div>
-                <label className="text-sm font-medium">Hotel</label>
-                <select
-                  value={day.hotel?.id || ''}
-                  onChange={(e) => {
-                    const hotel =
-                      availableHotels.find(
-                        (h) => h.id === parseInt(e.target.value)
-                      ) || null;
-                    updateDaySelection(index, { hotel });
-                  }}
-                  className="w-full mt-1 px-3 py-3 rounded-lg border-2 border-slate-300"
-                >
-                  <option value="">Select Hotel</option>
-                  {availableHotels.map((hotel) => (
-                    <option key={hotel.id} value={hotel.id}>
-                      {hotel.name} - ${hotel.price}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <MealSelector
-                label="Lunch"
-                meals={availableMeals.lunch}
-                selectedMeal={day.lunch}
-                onSelect={(meal) =>
-                  handleMealSelection(index, 'lunch', meal)
-                }
-                disabled={!canSelectLunch || (isHalfBoard && !!day.dinner)}
-              />
-
-              <MealSelector
-                label="Dinner"
-                meals={availableMeals.dinner}
-                selectedMeal={day.dinner}
-                onSelect={(meal) =>
-                  handleMealSelection(index, 'dinner', meal)
-                }
-                disabled={!canSelectDinner || (isHalfBoard && !!day.lunch)}
-              />
-
-              <div className="text-right font-bold text-amber-600">
-                {formatPrice(getDayPrice(index))}
-              </div>
+              <div className="font-mono font-semibold" style={{ color: 'var(--coral)' }}>{formatPrice(getDayPrice(index))}</div>
             </div>
-          ))}
-        </div>
+            <div>
+              <label className="font-mono text-[10px] tracking-[0.15em] uppercase" style={{ color: 'var(--brass)' }}>Hotel</label>
+              <div className="mt-1.5"><HotelSelect dayIndex={index} hotel={day.hotel} /></div>
+            </div>
+            <MealSelector label="Lunch" meals={availableMeals.lunch} selectedMeal={day.lunch}
+              onSelect={(meal) => handleMealSelection(index, 'lunch', meal)}
+              disabled={!canSelectLunch || (isHalfBoard && !!day.dinner)} />
+            <MealSelector label="Dinner" meals={availableMeals.dinner} selectedMeal={day.dinner}
+              onSelect={(meal) => handleMealSelection(index, 'dinner', meal)}
+              disabled={!canSelectDinner || (isHalfBoard && !!day.lunch)} />
+          </div>
+        ))}
+      </div>
 
-        {/* Buttons */}
-        <div className="mt-8 flex flex-col md:flex-row gap-3 md:justify-between">
-          <button
-            onClick={() => setCurrentStep(1)}
-            className="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg"
-          >
-            ← Back
-          </button>
-
+      <div className="mt-8 flex flex-col-reverse md:flex-row gap-3 md:justify-between md:items-center">
+        <button
+          onClick={() => setCurrentStep(1)}
+          className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold border-2 transition-all"
+          style={{ borderColor: 'var(--ink)', color: 'var(--ink)' }}
+        >
+          <IconArrowLeft /> Back
+        </button>
+        <div>
           <button
             onClick={() => setCurrentStep(3)}
             disabled={!hasAllRequiredSelections}
-            className={`px-8 py-3 font-semibold rounded-lg shadow-md ${
-              hasAllRequiredSelections
-                ? 'bg-amber-500 hover:bg-amber-600 text-white'
-                : 'bg-slate-300 text-slate-500 cursor-not-allowed'
-            }`}
+            className="w-full md:w-auto px-8 py-3 font-semibold rounded-lg shadow-sm transition-all"
+            style={hasAllRequiredSelections
+              ? { backgroundColor: 'var(--coral)', color: 'var(--paper)' }
+              : { backgroundColor: 'rgba(107,100,89,0.2)', color: 'var(--muted)', cursor: 'not-allowed' }}
           >
-            Continue to Summary
+            Continue to Ticket →
           </button>
+          {!hasAllRequiredSelections && (
+            <p className="mt-2 text-sm text-right md:text-right" style={{ color: 'var(--coral)' }}>Select a hotel for every day to continue</p>
+          )}
         </div>
-
-        {!hasAllRequiredSelections && (
-          <p className="mt-4 text-sm text-red-600 text-right">
-            Please select a hotel for all days to continue
-          </p>
-        )}
       </div>
     </div>
   );
