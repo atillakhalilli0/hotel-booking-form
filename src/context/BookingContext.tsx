@@ -125,6 +125,7 @@ export const BookingProvider: React.FC<{ children: ReactNode }> = ({ children })
   return <BookingContext.Provider value={value}>{children}</BookingContext.Provider>;
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useBooking = (): BookingContextType => {
   const context = useContext(BookingContext);
   if (!context) {
