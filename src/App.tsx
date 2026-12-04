@@ -7,12 +7,25 @@ import { TripSummaryDrawer } from './components/TripSummaryDrawer';
 import Step1_InitialConfiguration from './components/Step1_InitialConfiguration';
 import Step2_DailyConfiguration from './components/Step2_DailyConfiguration';
 import Step3_Summary from './components/Step3_Summary';
+import { HomePage } from './components/HomePage';
 import { pageTransitionVariants } from './lib/motion';
 import { confirmAction, showToast } from './lib/swal';
 
 const AppContent: React.FC = () => {
   const { currentStep, resetBooking, setCurrentStep } = useBooking();
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [showHomepage, setShowHomepage] = useState(true);
+
+  if (showHomepage) {
+    return (
+      <HomePage
+        onStartJourney={() => {
+          setShowHomepage(false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+      />
+    );
+  }
 
   const handleRequestReset = async () => {
     const confirmed = await confirmAction({
