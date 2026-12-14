@@ -1,12 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import {
-  TbCompass,
   TbCheck,
   TbReceipt,
   TbRotateClockwise,
 } from 'react-icons/tb';
 import { useBooking } from '../context/BookingContext';
+import { BrandLogo } from './ui/BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { AnimatedPrice } from './ui/AnimatedPrice';
 import { SPRING_SNAPPY } from '../lib/motion';
@@ -64,17 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => setCurrentStep(1)}
           className="flex items-center gap-2.5 text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-[var(--radius-sm)] pr-1"
         >
-          <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-primary text-primary-contrast flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-            <TbCompass className="w-5 h-5" />
-          </div>
-          <div className="leading-none">
-            <span className="font-display text-xl font-semibold tracking-tight text-text block">
-              Voyage
-            </span>
-            <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-text-muted hidden sm:block mt-0.5">
-              Hotel &amp; Itinerary
-            </span>
-          </div>
+          <BrandLogo />
         </button>
 
         {/* Stepper (Desktop) */}

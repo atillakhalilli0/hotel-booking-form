@@ -1,7 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import {
-  TbCompass,
   TbArrowRight,
   TbMapPin,
   TbCalendarEvent,
@@ -11,6 +10,7 @@ import {
   TbBuildingSkyscraper,
   TbCheck,
 } from 'react-icons/tb';
+import { BrandLogo } from './ui/BrandLogo';
 import { Button } from './ui/Button';
 import { SmartImage } from './ui/SmartImage';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -99,17 +99,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onStartJourney }) => {
             href="#top"
             className="flex items-center gap-2.5 text-left group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-[var(--radius-sm)] pr-1"
           >
-            <div className="w-9 h-9 rounded-[var(--radius-sm)] bg-primary text-primary-contrast flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
-              <TbCompass className="w-5 h-5" />
-            </div>
-            <div className="leading-none">
-              <span className="font-display text-xl font-semibold tracking-tight text-text block">
-                Voyage
-              </span>
-              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-text-muted hidden sm:block mt-0.5">
-                Hotel &amp; Itinerary
-              </span>
-            </div>
+            <BrandLogo />
           </a>
 
           <nav
